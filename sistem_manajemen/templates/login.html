@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>Login - Manajemen Data Mahasiswa</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body id="loginPage">
+    <div class="login-bg">
+        <div class="login-orb login-orb-1"></div>
+        <div class="login-orb login-orb-2"></div>
+        <div class="login-orb login-orb-3"></div>
+        <div class="login-orb login-orb-4"></div>
+        <div class="login-grid"></div>
+    </div>
+
+    <div class="login-wrapper">
+        <div class="login-card" id="loginCard">
+            <div class="card-accent"></div>
+            <div class="login-header">
+                <div class="logo-wrapper">
+                    <div class="logo-ring"></div>
+                    <div class="logo-icon">🎓</div>
+                </div>
+                <div class="logo-label">MADAMA</div>
+                <h1 class="login-title">Manajemen <span>Data Mahasiswa</span></h1>
+            </div>
+
+            {% if error %}
+                <div class="alert-error" id="errorAlert">
+                    <span class="alert-icon">⚠️</span>
+                    <span>{{ error }}</span>
+                    <button class="alert-close" onclick="this.parentElement.style.display='none'">✕</button>
+                </div>
+            {% endif %}
+
+            <form method="POST" class="login-form" id="loginForm">
+                <div class="form-group">
+                    <label class="form-label">👤 Username</label>
+                    <div class="input-wrapper">
+                        <span class="input-icon">👤</span>
+                        <input type="text" name="username" class="input-field" placeholder="Masukkan username" required autocomplete="off">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">🔒 Password</label>
+                    <div class="input-wrapper">
+                        <span class="input-icon">🔒</span>
+                        <input type="password" name="password" class="input-field" id="loginPassword" placeholder="Masukkan password" required>
+                        <button type="button" class="toggle-password" onclick="togglePassword()">
+                            <span id="eyeIcon">👁️</span>
+                        </button>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-login" id="loginBtn">
+                    <span id="loginText">Login</span>
+                    <span id="loginLoading" style="display: none;">⏳ Memproses...</span>
+                </button>
+            </form>
+
+            <div class="login-footer">
+                <span>Belum punya akun?</span>
+                <a id="registerLink">Daftar di sini</a>
+            </div>
+        </div>
+    </div>
+
+    <div id="registerModal" class="modal">
+        <div class="modal-content register-modal">
+            <span class="close" id="closeModal">&times;</span>
+            <div class="register-header">
+                <div class="register-icon">📝</div>
+                <h3>Daftar Akun Baru</h3>
+                <p>Isi data di bawah untuk mendaftar</p>
+            </div>
+            <div class="register-body">
+                <div class="form-group">
+                    <label>👤 Username</label>
+                    <input type="text" id="regUsername" class="input-field" placeholder="Pilih username Anda" required>
+                    <small id="usernameFeedback" style="display: none; font-size: 0.75rem;"></small>
+                </div>
+                <div class="form-group">
+                    <label>🔒 Password</label>
+                    <div style="position: relative;">
+                        <input type="password" id="regPassword" class="input-field" placeholder="Buat password" required>
+                        <button type="button" onclick="toggleRegPassword()" class="toggle-password" style="position: absolute; right: 12px; top: 50%; transform: translateY(-50%); background: none; border: none; color: #6b7280; cursor: pointer; font-size: 1.2rem;">👁️</button>
+                    </div>
+                    <div class="strength-bar"><div id="strengthBar" style="width: 0%;"></div></div>
+                    <small id="strengthText" style="font-size: 0.7rem; color: #6b7280;">Password minimal 6 karakter</small>
+                </div>
+                <div class="form-group">
+                    <label>✅ Konfirmasi Password</label>
+                    <input type="password" id="regConfirm" class="input-field" placeholder="Ulangi password Anda" required>
+                    <small id="confirmFeedback" style="display: none; font-size: 0.75rem;"></small>
+                </div>
+                <button id="registerBtn" class="btn-register">
+                    <span id="registerText">Daftar Sekarang</span>
+                    <span id="registerLoading" style="display: none;">⏳ Mendaftar...</span>
+                </button>
+            </div>
+            <div class="register-footer">
+                <p>Sudah punya akun? <a id="backToLogin">Login di sini</a></p>
+            </div>
+        </div>
+    </div>
+
+    <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()">
+        <span id="themeIcon">🌙</span>
+    </button>
+
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --bg-primary: #0a0a12;
+            --bg-card: rgba(255,255,255,0.04);
+            --border-card: rgba(255,255,255,0.06);
+            --text-primary: #ffffff;
+            --text-secondary: rgba(255,255,255,0.6);
+            --text-muted: rgba(255,255,255,0.35);
+            --input-bg: rgba(255,255,255,0.04);
+            --input-border: rgba(255,255,255,0.08);
+            --input-focus: #3b82f6;
+            --shadow: 0 30px 80px rgba(0,0,0,0.6);
+            --radius: 20px;
+            --radius-sm: 12px;
+            --transition: all 0.4s cubic-bezier(0.4,0,0.2,1);
+        }
+        body.light-mode {
+            --bg-primary: #f0f2f5;
+            --bg-card: rgba(255,255,255,0.7);
+            --border-card: rgba(255,255,255,0.3);
+            --text-primary: #1a1a2e;
+            --text-secondary: rgba(0,0,0,0.6);
+            --text-muted: rgba(0,0,0,0.35);
+            --input-bg: rgba(0,0,0,0.03);
+            --input-border: rgba(0,0,0,0.08);
+            --shadow: 0 30px 80px rgba(0,0,0,0.12);
+        }
+        body { font-family: 'Inter', sans-serif; background: var(--bg-primary); color: var(--text-primary); min-height: 100vh; display: flex; justify-content: center; align-items: center; transition: var(--transition); overflow: hidden; }
+        .login-bg { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; overflow: hidden; }
+        .login-orb { position: absolute; border-radius: 50%; filter: blur(80px); opacity: 0.4; animation: floatOrb 25s infinite ease-in-out; }
+        .login-orb-1 { width: 600px; height: 600px; background: radial-gradient(circle,#3b82f6,#8b5cf6); top: -200px; right: -150px; animation-delay: 0s; }
+        .login-orb-2 { width: 500px; height: 500px; background: radial-gradient(circle,#10b981,#34d399); bottom: -150px; left: -150px; animation-delay: -8s; }
+        .login-orb-3 { width: 300px; height: 300px; background: radial-gradient(circle,#f59e0b,#fbbf24); top: 30%; left: 5%; animation-delay: -15s; }
+        .login-orb-4 { width: 250px; height: 250px; background: radial-gradient(circle,#ef4444,#f87171); bottom: 20%; right: 5%; animation-delay: -20s; }
+        body.light-mode .login-orb { opacity: 0.25; }
+        @keyframes floatOrb { 0%,100% { transform: translate(0,0) scale(1); } 25% { transform: translate(40px,-40px) scale(1.05); } 50% { transform: translate(-30px,30px) scale(0.95); } 75% { transform: translate(30px,40px) scale(1.02); } }
+        .login-grid { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background-image: linear-gradient(rgba(255,255,255,0.015) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.015) 1px, transparent 1px); background-size: 60px 60px; }
+        .login-wrapper { position: relative; z-index: 1; width: 100%; max-width: 430px; padding: 20px; }
+        .login-card { position: relative; background: var(--bg-card); backdrop-filter: blur(40px); -webkit-backdrop-filter: blur(40px); padding: 44px 36px 36px; border-radius: var(--radius); border: 1px solid var(--border-card); box-shadow: var(--shadow); transition: var(--transition); overflow: hidden; }
+        .card-accent { position: absolute; top: 0; left: 0; right: 0; height: 3px; background: linear-gradient(90deg,#3b82f6,#8b5cf6,#10b981); background-size: 200% 100%; animation: accentMove 4s ease-in-out infinite; }
+        @keyframes accentMove { 0%,100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+        .login-header { text-align: center; margin-bottom: 32px; }
+        .logo-wrapper { position: relative; width: 76px; height: 76px; margin: 0 auto 8px; display: flex; align-items: center; justify-content: center; }
+        .logo-ring { position: absolute; inset: -3px; border-radius: 50%; border: 2px solid transparent; background: linear-gradient(135deg,#3b82f6,#8b5cf6,#10b981) border-box; -webkit-mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0); mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0); -webkit-mask-composite: xor; mask-composite: exclude; animation: spinRing 8s linear infinite; }
+        @keyframes spinRing { to { transform: rotate(360deg); } }
+        .logo-icon { font-size: 34px; z-index: 1; }
+        .logo-label {
+            font-size: 0.65rem;
+            font-weight: 700;
+            letter-spacing: 4px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            margin-top: 4px;
+        }
+        .login-title { font-size: 1.6rem; font-weight: 700; line-height: 1.2; color: var(--text-primary); margin-top: 4px; }
+        .login-title span { background: linear-gradient(135deg,#3b82f6,#8b5cf6); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+        .login-form { margin-top: 4px; }
+        .form-group { margin-bottom: 18px; }
+        .form-label { display: block; font-size: 0.75rem; font-weight: 600; margin-bottom: 6px; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.5px; }
+        .input-wrapper { position: relative; display: flex; align-items: center; }
+        .input-icon { position: absolute; left: 14px; font-size: 1rem; opacity: 0.3; pointer-events: none; }
+        .input-field { width: 100%; padding: 13px 16px 13px 44px; border-radius: var(--radius-sm); font-size: 0.95rem; font-family: 'Inter', sans-serif; border: 1.5px solid var(--input-border); background: var(--input-bg); color: var(--text-primary); transition: var(--transition); outline: none; }
+        .input-field::placeholder { color: var(--text-muted); font-weight: 300; }
+        .input-field:focus { border-color: var(--input-focus); box-shadow: 0 0 0 4px rgba(59,130,246,0.12); background: rgba(255,255,255,0.06); }
+        .toggle-password { position: absolute; right: 14px; background: none; border: none; cursor: pointer; opacity: 0.3; transition: var(--transition); color: var(--text-primary); padding: 4px; font-size: 1.1rem; }
+        .toggle-password:hover { opacity: 0.7; }
+        .btn-login { width: 100%; padding: 15px; background: linear-gradient(135deg,#3b82f6,#2563eb); border: none; border-radius: var(--radius-sm); color: #fff; font-size: 1rem; font-weight: 600; font-family: 'Inter', sans-serif; cursor: pointer; transition: var(--transition); position: relative; overflow: hidden; margin-top: 4px; letter-spacing: 0.3px; }
+        .btn-login:hover { transform: translateY(-2px); box-shadow: 0 12px 40px rgba(59,130,246,0.35); }
+        .btn-login:active { transform: translateY(0); }
+        .btn-login::after { content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%; background: radial-gradient(circle,rgba(255,255,255,0.1),transparent 60%); opacity: 0; transition: opacity 0.6s ease; }
+        .btn-login:hover::after { opacity: 1; }
+        .login-footer { text-align: center; margin-top: 22px; font-size: 0.85rem; color: var(--text-muted); }
+        .login-footer a { color: #3b82f6; cursor: pointer; font-weight: 500; text-decoration: none; transition: var(--transition); position: relative; }
+        .login-footer a::after { content: ''; position: absolute; bottom: -2px; left: 0; width: 0; height: 1.5px; background: #3b82f6; transition: width 0.3s ease; }
+        .login-footer a:hover::after { width: 100%; }
+        .alert-error { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-radius: var(--radius-sm); background: rgba(239,68,68,0.12); border: 1px solid rgba(239,68,68,0.2); color: #fca5a5; font-size: 0.85rem; margin-bottom: 20px; backdrop-filter: blur(10px); animation: shake 0.5s ease; }
+        body.light-mode .alert-error { background: rgba(239,68,68,0.06); color: #dc2626; }
+        @keyframes shake { 0%,100% { transform: translateX(0); } 20% { transform: translateX(-8px); } 40% { transform: translateX(8px); } 60% { transform: translateX(-4px); } 80% { transform: translateX(4px); } }
+        .alert-close { background: none; border: none; color: inherit; cursor: pointer; font-size: 16px; margin-left: auto; opacity: 0.5; transition: var(--transition); }
+        .alert-close:hover { opacity: 1; }
+        .theme-toggle { position: fixed; bottom: 30px; right: 30px; width: 50px; height: 50px; border-radius: 50%; border: 1px solid var(--border-card); background: var(--bg-card); backdrop-filter: blur(20px); color: var(--text-primary); font-size: 22px; cursor: pointer; z-index: 999; box-shadow: 0 4px 24px rgba(0,0,0,0.2); transition: var(--transition); }
+        .theme-toggle:hover { transform: scale(1.1); }
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); backdrop-filter: blur(12px); justify-content: center; align-items: center; z-index: 2000; padding: 20px; }
+        .register-modal { background: var(--bg-card); backdrop-filter: blur(40px); border: 1px solid var(--border-card); max-width: 440px; padding: 0 !important; border-radius: var(--radius) !important; overflow: hidden; animation: modalSlide 0.4s cubic-bezier(0.4,0,0.2,1); }
+        @keyframes modalSlide { from { opacity: 0; transform: translateY(-30px) scale(0.96); } to { opacity: 1; transform: translateY(0) scale(1); } }
+        .register-header { padding: 28px 30px 16px; text-align: center; border-bottom: 1px solid var(--border-card); }
+        .register-icon { font-size: 40px; display: block; margin-bottom: 4px; }
+        .register-header h3 { font-size: 1.2rem; font-weight: 600; color: var(--text-primary); }
+        .register-header p { font-size: 0.85rem; color: var(--text-muted); }
+        .register-body { padding: 20px 30px 24px; }
+        .register-body .form-group { margin-bottom: 14px; }
+        .register-body .form-group label { display: block; font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px; color: var(--text-secondary); }
+        .btn-register { width: 100%; padding: 14px; background: linear-gradient(135deg,#3b82f6,#2563eb); border: none; border-radius: var(--radius-sm); color: #fff; font-size: 0.95rem; font-weight: 600; font-family: 'Inter', sans-serif; cursor: pointer; transition: var(--transition); margin-top: 4px; }
+        .btn-register:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(59,130,246,0.35); }
+        .register-footer { padding: 16px 30px 22px; text-align: center; border-top: 1px solid var(--border-card); }
+        .register-footer p { font-size: 0.85rem; color: var(--text-muted); }
+        .register-footer a { color: #3b82f6; cursor: pointer; font-weight: 500; }
+        .close { float: right; font-size: 28px; cursor: pointer; color: var(--text-muted); transition: var(--transition); padding: 12px 16px 0 0; line-height: 1; }
+        .close:hover { color: #ef4444; }
+        .strength-bar { margin-top: 8px; height: 4px; background: var(--input-border); border-radius: 4px; overflow: hidden; }
+        #strengthBar { height: 100%; border-radius: 4px; transition: width 0.4s ease; }
+        .strength-weak { background: #ef4444 !important; }
+        .strength-medium { background: #f59e0b !important; }
+        .strength-strong { background: #10b981 !important; }
+        #strengthText { display: block; margin-top: 4px; font-size: 0.7rem; color: var(--text-muted); }
+        .feedback-success { color: #10b981 !important; }
+        .feedback-error { color: #ef4444 !important; }
+        @media (max-width: 480px) {
+            .login-card { padding: 32px 20px 28px; border-radius: 16px; }
+            .login-wrapper { padding: 16px; }
+            .login-title { font-size: 1.3rem; }
+            .logo-wrapper { width: 64px; height: 64px; }
+            .logo-icon { font-size: 28px; }
+            .login-orb-1 { width: 300px; height: 300px; }
+            .login-orb-2 { width: 250px; height: 250px; }
+            .login-orb-3 { width: 200px; height: 200px; }
+            .theme-toggle { bottom: 16px; right: 16px; width: 44px; height: 44px; font-size: 18px; }
+            .register-modal { max-width: 95% !important; border-radius: 16px !important; }
+            .register-header { padding: 20px 20px 12px; }
+            .register-body { padding: 16px 20px 20px; }
+            .register-footer { padding: 12px 20px 18px; }
+            .input-field { font-size: 0.9rem; padding: 12px 14px 12px 40px; }
+        }
+        @media (max-width: 360px) {
+            .login-card { padding: 24px 16px 20px; }
+            .login-title { font-size: 1.1rem; }
+            .logo-wrapper { width: 56px; height: 56px; }
+            .logo-icon { font-size: 24px; }
+        }
+    </style>
+
+    <script>
+        function toggleTheme() {
+            document.body.classList.toggle('light-mode');
+            const icon = document.getElementById('themeIcon');
+            if (document.body.classList.contains('light-mode')) {
+                icon.textContent = '☀️';
+                localStorage.setItem('theme', 'light');
+            } else {
+                icon.textContent = '🌙';
+                localStorage.setItem('theme', 'dark');
+            }
+        }
+
+        if (localStorage.getItem('theme') === 'light') {
+            document.body.classList.add('light-mode');
+            document.getElementById('themeIcon').textContent = '☀️';
+        }
+
+        function togglePassword() {
+            const input = document.getElementById('loginPassword');
+            const icon = document.getElementById('eyeIcon');
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.textContent = '🙈';
+            } else {
+                input.type = 'password';
+                icon.textContent = '👁️';
+            }
+        }
+
+        const modal = document.getElementById('registerModal');
+        const registerLink = document.getElementById('registerLink');
+        const closeBtn = document.getElementById('closeModal');
+        const backToLogin = document.getElementById('backToLogin');
+
+        registerLink.onclick = (e) => {
+            e.preventDefault();
+            modal.style.display = 'flex';
+            document.querySelector('.register-modal').style.animation = 'none';
+            setTimeout(() => {
+                document.querySelector('.register-modal').style.animation = 'modalSlide 0.4s cubic-bezier(0.4,0,0.2,1)';
+            }, 10);
+        };
+
+        backToLogin.onclick = () => { modal.style.display = 'none'; };
+        closeBtn.onclick = () => { modal.style.display = 'none'; };
+        window.onclick = (e) => { if (e.target === modal) modal.style.display = 'none'; };
+
+        const regPassword = document.getElementById('regPassword');
+        const strengthBar = document.getElementById('strengthBar');
+        const strengthText = document.getElementById('strengthText');
+
+        regPassword.addEventListener('input', function() {
+            const val = this.value;
+            const strength = checkPasswordStrength(val);
+            strengthBar.style.width = strength.percent + '%';
+            strengthBar.className = 'strength-' + strength.level;
+            strengthText.textContent = strength.label;
+            strengthText.style.color = strength.color;
+        });
+
+        function checkPasswordStrength(password) {
+            let score = 0;
+            if (password.length >= 6) score++;
+            if (password.length >= 10) score++;
+            if (/[a-z]/.test(password) && /[A-Z]/.test(password)) score++;
+            if (/\d/.test(password)) score++;
+            if (/[^a-zA-Z0-9]/.test(password)) score++;
+
+            const levels = [
+                { label: 'Password sangat lemah', level: 'weak', color: '#ef4444', percent: 20 },
+                { label: 'Password lemah', level: 'weak', color: '#ef4444', percent: 40 },
+                { label: 'Password cukup', level: 'medium', color: '#f59e0b', percent: 60 },
+                { label: 'Password kuat', level: 'strong', color: '#10b981', percent: 80 },
+                { label: 'Password sangat kuat! 💪', level: 'strong', color: '#10b981', percent: 100 }
+            ];
+            const idx = Math.min(score, 4);
+            return levels[idx];
+        }
+
+        const regConfirm = document.getElementById('regConfirm');
+        const confirmFeedback = document.getElementById('confirmFeedback');
+
+        regConfirm.addEventListener('input', function() {
+            const pass = regPassword.value;
+            const confirm = this.value;
+            if (!confirm) { confirmFeedback.style.display = 'none'; return; }
+            confirmFeedback.style.display = 'block';
+            if (pass === confirm) {
+                confirmFeedback.textContent = '✅ Password cocok!';
+                confirmFeedback.className = 'feedback-success';
+            } else {
+                confirmFeedback.textContent = '❌ Password tidak cocok!';
+                confirmFeedback.className = 'feedback-error';
+            }
+        });
+
+        const regUsername = document.getElementById('regUsername');
+        const usernameFeedback = document.getElementById('usernameFeedback');
+
+        regUsername.addEventListener('input', function() {
+            const val = this.value.trim();
+            if (!val) { usernameFeedback.style.display = 'none'; return; }
+            usernameFeedback.style.display = 'block';
+            if (val.length >= 3) {
+                usernameFeedback.textContent = '✅ Username tersedia';
+                usernameFeedback.className = 'feedback-success';
+            } else {
+                usernameFeedback.textContent = '⚠️ Username minimal 3 karakter';
+                usernameFeedback.className = 'feedback-error';
+            }
+        });
+
+        function toggleRegPassword() {
+            const input = document.getElementById('regPassword');
+            const btn = input.nextElementSibling;
+            if (input.type === 'password') {
+                input.type = 'text';
+                btn.textContent = '🙈';
+            } else {
+                input.type = 'password';
+                btn.textContent = '👁️';
+            }
+        }
+
+        document.getElementById('registerBtn').onclick = async function() {
+            const username = regUsername.value.trim();
+            const password = regPassword.value;
+            const confirm = regConfirm.value;
+
+            if (!username || username.length < 3) {
+                alert('Username minimal 3 karakter!');
+                return;
+            }
+            if (!password || password.length < 6) {
+                alert('Password minimal 6 karakter!');
+                return;
+            }
+            if (password !== confirm) {
+                alert('Password tidak cocok!');
+                return;
+            }
+
+            const registerText = document.getElementById('registerText');
+            const registerLoading = document.getElementById('registerLoading');
+            registerText.style.display = 'none';
+            registerLoading.style.display = 'inline';
+            this.disabled = true;
+            this.style.opacity = '0.7';
+
+            try {
+                const res = await fetch('/api/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
+                const data = await res.json();
+                alert(data.message);
+                if (data.status === 'success') {
+                    modal.style.display = 'none';
+                    regUsername.value = '';
+                    regPassword.value = '';
+                    regConfirm.value = '';
+                    strengthBar.style.width = '0%';
+                    strengthText.textContent = 'Password minimal 6 karakter';
+                    strengthText.style.color = '#6b7280';
+                    confirmFeedback.style.display = 'none';
+                }
+            } catch (error) {
+                alert('❌ Terjadi kesalahan: ' + error.message);
+            }
+
+            registerText.style.display = 'inline';
+            registerLoading.style.display = 'none';
+            this.disabled = false;
+            this.style.opacity = '1';
+        };
+
+        setTimeout(() => {
+            const errorAlert = document.getElementById('errorAlert');
+            if (errorAlert) {
+                errorAlert.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+                errorAlert.style.opacity = '0';
+                errorAlert.style.transform = 'translateY(-10px)';
+                setTimeout(() => { errorAlert.style.display = 'none'; }, 600);
+            }
+        }, 5000);
+    </script>
+</body>
+</html>
